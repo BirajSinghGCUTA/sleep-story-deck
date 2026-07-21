@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sleep Story — Shoot Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16182E; --cream:#FAF8F4; --peri:#7B80C4;
+    --amber:#B04A2F; --muted:#4A4E75; --hair:#E4E0D6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{font-family:"Inter",system-ui,sans-serif;background:#0E0F1C;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;min-height:100dvh;overflow:hidden;}
+
+  .frame{position:relative;width:min(100vw,430px);height:min(100dvh,860px);
+    background:var(--cream);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+  @media(min-width:460px){ .frame{border-radius:26px;} }
+
+  .prog{position:absolute;top:0;left:0;right:0;height:3px;background:rgba(0,0,0,.08);z-index:40;}
+  .prog__bar{height:100%;width:0;background:var(--peri);transition:width .35s cubic-bezier(.4,0,.2,1);}
+
+  .stage{position:absolute;inset:0;}
+  .card{position:absolute;inset:0;padding:64px 30px 108px;display:flex;flex-direction:column;
+    opacity:0;transform:translateX(28px);
+    transition:opacity .34s ease, transform .34s cubic-bezier(.4,0,.2,1);
+    pointer-events:none;overflow-y:auto;}
+  .card.active{opacity:1;transform:none;pointer-events:auto;}
+  .card.leaving{opacity:0;transform:translateX(-28px);}
+  @media(prefers-reduced-motion:reduce){
+    .card{transition:opacity .2s linear;transform:none;}
+    .card.leaving{transform:none;}
+  }
+
+  .badge{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#9A9DB8;}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--peri);}
+  .tag{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--peri);margin-top:6px;}
+  .tag.important{color:var(--amber);}
+
+  .ghost-num{position:absolute;top:44px;right:26px;font-family:"Fraunces",serif;font-size:78px;
+    font-weight:600;line-height:1;color:#EEEAE1;letter-spacing:-3px;pointer-events:none;}
+
+  .quote-wrap{flex:1;display:flex;align-items:center;}
+  .quote{font-family:"Fraunces",serif;font-weight:600;font-size:34px;line-height:1.24;
+    letter-spacing:-.5px;color:var(--ink);}
+  .quote.sm{font-size:27px;}
+  .quote .hl{color:var(--peri);}
+
+  .note{font-size:13px;line-height:1.5;color:var(--muted);border-left:2px solid var(--peri);
+    padding:3px 0 3px 12px;margin-top:22px;}
+  .note.important{border-left-color:var(--amber);}
+
+  .info-title{font-family:"Fraunces",serif;font-weight:600;font-size:30px;line-height:1.1;
+    letter-spacing:-.5px;margin:10px 0 18px;}
+  .hair{border:0;border-top:2px solid var(--ink);margin:0 0 18px;}
+  .info-p{font-size:15px;line-height:1.55;margin:0 0 14px;}
+  .info-p b{font-weight:700;}
+  ol.rules{margin:0;padding:0;list-style:none;counter-reset:r;}
+  ol.rules li{counter-increment:r;position:relative;padding-left:34px;margin-bottom:16px;
+    font-size:14.5px;line-height:1.45;}
+  ol.rules li:before{content:counter(r);position:absolute;left:0;top:0;width:22px;height:22px;
+    border-radius:50%;background:var(--ink);color:var(--cream);font-size:11px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;}
+  ol.rules b{font-weight:700;}
+
+  .reflink{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:12px 16px;
+    background:var(--ink);color:var(--cream);border-radius:12px;font-size:14px;font-weight:600;
+    text-decoration:none;line-height:1.3;}
+  .reflink span{font-size:18px;}
+  .ref-cap{font-size:13px;line-height:1.5;color:var(--muted);margin-top:14px;}
+
+  .frame.dark{background:var(--ink);}
+  .frame.dark .card{color:var(--cream);}
+  .cover-kicker{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#8C90B8;}
+  .cover-title{font-family:"Fraunces",serif;font-weight:600;font-size:66px;line-height:.92;
+    letter-spacing:-1.5px;margin:14px 0 0;}
+  .cover-title span{color:var(--peri);}
+  .cover-sub{font-size:15px;line-height:1.6;color:#C9CBE4;margin-top:22px;}
+  .cover-cta{margin-top:auto;font-size:13px;color:#8C90B8;border-top:1px solid #3A3D63;padding-top:14px;}
+  .end-title{font-family:"Fraunces",serif;font-weight:600;font-size:46px;line-height:1.02;
+    letter-spacing:-1px;margin:8px 0 0;}
+  .end-body{font-size:15px;line-height:1.6;color:#C9CBE4;margin-top:20px;}
+  .end-body i{color:#fff;font-style:italic;}
+
+  .nav{position:absolute;left:0;right:0;bottom:0;height:88px;z-index:30;display:flex;
+    align-items:center;justify-content:space-between;padding:0 22px;
+    background:linear-gradient(to top,var(--cream) 55%,rgba(250,248,244,0));}
+  .frame.dark .nav{background:linear-gradient(to top,var(--ink) 55%,rgba(22,24,46,0));}
+  .navbtn{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;
+    color:var(--ink);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:.15s;}
+  .navbtn:active{transform:scale(.92);}
+  .navbtn:disabled{opacity:.25;cursor:default;}
+  .frame.dark .navbtn{border-color:var(--peri);color:var(--cream);}
+  .counter{font-size:13px;font-weight:600;letter-spacing:1px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .frame.dark .counter{color:#8C90B8;}
+
+  .tap{position:absolute;top:0;bottom:88px;width:32%;z-index:20;cursor:pointer;}
+  .tap.left{left:0;} .tap.right{right:0;width:40%;}
+  .hint{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);z-index:31;font-size:11px;
+    letter-spacing:.5px;color:#B7B3A8;pointer-events:none;transition:opacity .4s;}
+  .frame.dark .hint{color:#5A5D80;}
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+  <div class="prog"><div class="prog__bar" id="progbar"></div></div>
+  <div class="stage" id="stage"></div>
+  <div class="hint" id="hint">swipe →</div>
+  <div class="nav">
+    <button class="navbtn" id="prev" aria-label="Previous">‹</button>
+    <div class="counter" id="counter"></div>
+    <button class="navbtn" id="next" aria-label="Next">›</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   SLEEP STORY — shoot deck
+   Edit the CARDS array to change any card.
+   kind: cover | info | line | demo | end
+   ============================================================ */
+const CARDS = [
+  { kind:"cover",
+    kicker:"Shunyah · UGC",
+    title:['Sleep','story.'],
+    sub:"A get-ready-with-me. You do your makeup and tell the story of how you fixed your sleep. About 60 seconds finished.<br><br>You talk. I do the rest." },
+
+  { kind:"info", eyebrow:"Watch this first", title:"The vibe",
+    link:"https://www.tiktok.com/@bbylaceyxoxo/video/7662453796617899277",
+    linkLabel:"▶ Open the reference video",
+    refcap:"This is the energy. Notice how she’s <b>loud</b>, talking right at the camera, face centered the whole time. Copy that feeling — not the words." },
+
+  { kind:"info", eyebrow:"Read this first", title:"How this works",
+    rules:[
+      "<b>Set your camera angle before you start</b> and keep your face centered in the frame — like the reference. Don’t move the camera once you begin.",
+      "<b>Be loud.</b> Big energy, right at the camera. Loud is good — even if it feels like too much. Quiet does not work.",
+      "<b>Do your makeup at your normal pace while you talk.</b> Don’t perform — just talk. I’ll cut it together, so don’t worry about matching the makeup to the words.",
+      "<b>Say each line as many times as you want.</b> I’ll pick the best take. No bad takes — send me everything.",
+      "<b>If you flub, don’t start over.</b> Just say that line again."
+    ] },
+
+  { kind:"line", badge:"01",
+    quote:'“Story time on how I actually fixed my sleep.”',
+    note:"Your opener. Big, warm, right at the camera — like you can’t wait to tell them." },
+
+  { kind:"line", badge:"02", small:true,
+    quote:'“I scroll TikTok and Insta till 2am. And then my tired mind refuses to fall asleep.”',
+    note:"This is the problem everyone recognizes. Say it like a confession — a little fed up." },
+
+  { kind:"line", badge:"03",
+    quote:'“Everything I’ve tried to fix it… has failed. Except one.”',
+    note:"Small pause on the “…” before “has failed.”" },
+
+  { kind:"line", badge:"04",
+    quote:'“Every tool I used either just tracks my sleep, or feeds me weird supplements.”' },
+
+  { kind:"line", badge:"05", small:true,
+    quote:'“So I tried this app that my friend created for me — for seven days.”',
+    note:"Only say “seven days” if it’s true. If it’s been fewer, say what’s real — “a few nights,” “about a week.” The video works <i>because</i> it’s honest." },
+
+  { kind:"line", badge:"06",
+    quote:'“Every night it makes me journal my day, and set my goals for tomorrow.”' },
+
+  { kind:"line", badge:"07",
+    quote:'“That alone helps me let go of today. And stop overthinking tonight.”',
+    note:"Two separate thoughts. Let the full stop land between them." },
+
+  { kind:"line", badge:"08", small:true,
+    quote:'“Then it plays a sleep session that relaxes me from head to toe — and I’m out before it ends.”',
+    note:"This is the body-scan session. “Head to toe” is what people can picture — keep those words." },
+
+  { kind:"line", badge:"09",
+    quote:'“And when I wake up — there’s a morning affirmation built on my goal.”' },
+
+  { kind:"demo", badge:"10", tag:"The important one — don’t rush it", tagClass:"important", small:true,
+    quote:'“Like last night — I set my goal for tomorrow. And this morning, it played me an affirmation built right around it.”',
+    note:"Just say the line, clean and clear. I’ll film the goal-writing and the affirmation separately and drop them in. This is the part that sells the app, so give it room." },
+
+  { kind:"line", badge:"11", small:true,
+    quote:'“It’s called Shunyah — it’s on the App Store, and it’s totally worth it.”',
+    note:"Say the name clearly: <b>Shunyah</b>. Warm and sure, like you’re recommending it to a friend — because you are." },
+
+  { kind:"end", kicker:"That’s it", title:"Send me everything.",
+    body:"Every take — even the ones you hate. <i>Especially</i> those. The takes that feel too casual to you are usually the best ones on screen.<br><br>Don’t edit anything. Don’t delete anything. Just send the raw files.<br><br>Thank you for doing this. 💜" }
+];
+
+const stage = document.getElementById('stage');
+const frame = document.getElementById('frame');
+const progbar = document.getElementById('progbar');
+const counter = document.getElementById('counter');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const hint = document.getElementById('hint');
+
+const NUMBERED = CARDS.filter(c=>c.badge).length;
+
+function cardHTML(c){
+  if(c.kind==="cover"){
+    return `<div class="card" data-bg="dark">
+      <div class="cover-kicker">${c.kicker}</div>
+      <div class="cover-title">${c.title[0]}<br><span>${c.title[1]}</span></div>
+      <div class="cover-sub">${c.sub}</div>
+      <div class="cover-cta">swipe through →</div>
+    </div>`;
+  }
+  if(c.kind==="end"){
+    return `<div class="card" data-bg="dark">
+      <div class="cover-kicker">${c.kicker}</div>
+      <div class="end-title">${c.title}</div>
+      <div class="end-body">${c.body}</div>
+    </div>`;
+  }
+  if(c.kind==="info"){
+    let body="";
+    if(c.rules){
+      body = `<ol class="rules">${c.rules.map(r=>`<li>${r}</li>`).join("")}</ol>`;
+    } else if(c.link){
+      body = `<a class="reflink" href="${c.link}" target="_blank" rel="noopener">${c.linkLabel}</a>
+              <div class="ref-cap">${c.refcap}</div>`;
+    } else {
+      body = c.paras.map(p=>`<div class="info-p">${p}</div>`).join("");
+    }
+    return `<div class="card" data-bg="cream">
+      <div class="eyebrow">${c.eyebrow}</div>
+      <div class="info-title">${c.title}</div>
+      <hr class="hair">
+      ${body}
+    </div>`;
+  }
+  // line + demo
+  const tag = c.tag ? `<div class="tag ${c.tagClass||''}">${c.tag}</div>` : "";
+  const note = c.note ? `<div class="note ${c.kind==='demo'?'important':''}">${c.note}</div>` : "";
+  return `<div class="card" data-bg="cream">
+    <div class="ghost-num">${c.badge}</div>
+    <div class="badge">Card ${c.badge} of ${String(NUMBERED).padStart(2,'0')}</div>
+    ${tag}
+    <div class="quote-wrap"><div class="quote ${c.small?'sm':''}">${c.quote}</div></div>
+    ${note}
+  </div>`;
+}
+
+stage.innerHTML = CARDS.map(cardHTML).join("");
+const cards = [...stage.querySelectorAll('.card')];
+let idx = 0;
+function bgFor(i){ return cards[i].getAttribute('data-bg'); }
+
+function render(newIdx){
+  newIdx = Math.max(0, Math.min(CARDS.length-1, newIdx));
+  const prev = idx; idx = newIdx;
+  cards.forEach((el,i)=>{
+    el.classList.remove('active','leaving');
+    if(i===idx) el.classList.add('active');
+    else if(i===prev) el.classList.add('leaving');
+  });
+  frame.classList.toggle('dark', bgFor(idx)==="dark");
+  progbar.style.width = (idx/(CARDS.length-1)*100)+"%";
+  counter.textContent = `${idx+1} / ${CARDS.length}`;
+  prevBtn.disabled = idx===0;
+  nextBtn.disabled = idx===CARDS.length-1;
+  if(idx>0) hint.style.opacity = 0;
+}
+function nextCard(){ render(idx+1); }
+function prevCard(){ render(idx-1); }
+
+nextBtn.addEventListener('click', nextCard);
+prevBtn.addEventListener('click', prevCard);
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); nextCard(); }
+  if(e.key==='ArrowLeft'){ e.preventDefault(); prevCard(); }
+});
+let sx=0, sy=0, tracking=false;
+frame.addEventListener('touchstart', e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; tracking=true; }, {passive:true});
+frame.addEventListener('touchend', e=>{
+  if(!tracking) return; tracking=false;
+  const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)){ dx<0?nextCard():prevCard(); }
+}, {passive:true});
+
+render(0);
+</script>
+</body>
+</html>
